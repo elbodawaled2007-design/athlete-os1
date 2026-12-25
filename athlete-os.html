@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ATHLETE OS" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
+  <title>ATHLETE OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@600;700;800;900&family=Changa:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@500;600;700&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: rgba(17, 17, 17, 0.58);
+      --card: rgba(21, 21, 21, 0.56);
+      --input-bg: rgba(10, 10, 10, 0.48);
+      --border: rgba(255, 255, 255, 0.16);
+      --accent: #ffffff;
+      --accent-soft: rgba(255, 255, 255, 0.14);
+      --accent-border: rgba(255, 255, 255, 0.36);
+      --text: #f5f5f5;
+      --muted: rgba(245, 245, 245, 0.68);
+      --font-main: "Cairo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-main);
+      font-weight: 700;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background-color: var(--bg);
+    }
+
+    body {
+      background-color: var(--bg);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+      line-height: 1.55;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* خلفية ثابتة متوافقة مع iOS Safari (بديل أفضل لـ background-attachment: fixed) */
+    .bg-layer {
+      position: fixed;
+      inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * env(safe-area-inset-bottom)) calc(-1 * env(safe-area-inset-left));
+      background-color: var(--bg);
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      z-index: -2;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    .bg-scrim {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.52) 100%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(10, 10, 10, 0.62);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+    }
+
+    .logo {
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .logo img {
+      width: 34px;
+      height: 34px;
+      object-fit: cover;
+      border-radius: 9px;
+      border: 1px solid var(--accent-border);
+      background: rgba(0, 0, 0, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 8px 12px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      scrollbar-width: none;
+    }
+
+    .top-nav::-webkit-scrollbar { display: none; }
+
+    .top-nav button {
+      background: rgba(15, 15, 15, 0.35);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      min-height: 38px;
+      padding: 0 14px;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .top-nav button.active {
+      color: #0a0a0a;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    .card {
+      background: var(--card);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero {
+      border-color: var(--accent-border);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(20, 20, 20, 0.54) 70%);
+    }
+
+    .hero h2 { font-size: 24px; font-weight: 900; margin-top: 4px; }
+    .hero p { font-size: 14px; }
+
+    h3 { font-size: 20px; font-weight: 900; margin-bottom: 10px; color: var(--text); }
+    h4 { font-size: 15px; font-weight: 800; margin: 12px 0 8px; color: var(--text); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .value { font-size: 20px; font-weight: 900; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .num-inline { font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    input, select {
+      width: 100%;
+      background: var(--input-bg);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 16px; /* يمنع تكبير الشاشة التلقائي في iPhone 7 Plus */
+      font-weight: 700;
+      margin-bottom: 10px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-border);
+      background: rgba(15, 15, 15, 0.72);
+    }
+
+    input[type="color"] { padding: 4px 6px; height: 44px; cursor: pointer; }
+
+    .btn {
+      background: var(--accent);
+      color: #0a0a0a;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 44px;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.92; }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+      transition: 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .trained-check-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 15, 15, 0.48);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .trained-check-card.checked {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .trained-check-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .trained-check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #0a0a0a;
+      background: transparent;
+      flex-shrink: 0;
+      transition: 0.15s ease;
+    }
+
+    .trained-check-card.checked .trained-check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .item:last-child { border-bottom: none; }
+    .item-title { font-size: 15px; font-weight: 800; }
+
+    .food-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      background: rgba(15, 15, 15, 0.45);
+      border: 1px solid var(--border);
+    }
+
+    .food-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(20, 20, 20, 0.58);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill.accent {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .nutrition-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    @media (min-width: 640px) {
+      .nutrition-summary { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    .mini-stat {
+      background: rgba(15, 15, 15, 0.48);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .custom-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .custom-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .custom-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .ym-picker {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 10px;
+      background: rgba(15, 15, 15, 0.46);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .ym-picker { grid-template-columns: 1fr 1fr; }
+    }
+
+    .ym-picker select { margin-bottom: 0; background: rgba(20, 20, 20, 0.58); }
+
+    .month-days-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .month-days-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 820px) {
+      .month-days-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
+
+    .day-tile {
+      background: rgba(15, 15, 15, 0.46);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--text);
+    }
+
+    .day-tile:hover {
+      border-color: var(--accent-border);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .day-tile.selected {
+      background: var(--accent);
+      color: #0a0a0a;
+      border-color: var(--accent);
+    }
+
+    .day-tile .tile-num { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .day-tile .tile-wday { font-size: 11px; font-weight: 800; opacity: 0.82; }
+    .day-tile .tile-status { font-size: 11px; font-weight: 900; margin-top: 2px; min-height: 16px; }
+
+    .day-card {
+      background: rgba(15, 15, 15, 0.5);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .day-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .day-name { font-size: 16px; font-weight: 900; color: var(--text); }
+    .day-date { font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .status-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: rgba(20, 20, 20, 0.58);
+    }
+
+    .status-chip.done {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (min-width: 640px) {
+      .kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .kpi-box {
+      background: rgba(20, 20, 20, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .kpi-box .label { font-size: 11px; }
+    .kpi-box .val { font-size: 15px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .day-split { display: grid; grid-template-columns: 1fr; }
+
+    @media (min-width: 640px) {
+      .day-split { grid-template-columns: 1fr 1fr; }
+      .day-pane:first-child { border-left: 1px solid var(--border); }
+    }
+
+    .day-pane { padding: 12px 16px; }
+    .day-pane + .day-pane { border-top: 1px solid var(--border); }
+    @media (min-width: 640px) { .day-pane + .day-pane { border-top: none; } }
+
+    .pane-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .pane-title { font-size: 13px; font-weight: 800; color: var(--text); }
+    .pane-count {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      background: rgba(20, 20, 20, 0.58);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
+      font-size: 13px;
+    }
+
+    .log-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .log-name { font-weight: 800; color: var(--text); }
+    .log-meta { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .empty-note { font-size: 12px; color: var(--muted); padding: 4px 0; }
+
+    .settings-block {
+      background: rgba(15, 15, 15, 0.46);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .settings-block-title {
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .theme-presets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .theme-presets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .theme-chip {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(20, 20, 20, 0.58);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      transition: 0.15s ease;
+    }
+
+    .theme-chip:hover { border-color: var(--accent-border); }
+
+    .theme-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-scrim" id="bgScrim"></div>
+
+  <div class="sticky-top">
+    <header>
+      <div class="logo">
+        <img id="brandLogoImg" src="" alt="ATHLETE OS Logo" />
+        <span id="brandLogo">ATHLETE OS</span>
+      </div>
+    </header>
+    <nav class="top-nav" id="topNav">
+      <button class="active" data-tab="dashboard" id="nav-dashboard">الرئيسية</button>
+      <button data-tab="exercises" id="nav-exercises">التمارين</button>
+      <button data-tab="workout" id="nav-workout">الجيم</button>
+      <button data-tab="nutrition" id="nav-nutrition">التغذية</button>
+      <button data-tab="weight" id="nav-weight">تتبع الوزن</button>
+      <button data-tab="history" id="nav-history">السجل</button>
+      <button data-tab="customize" id="nav-customize">الإعدادات</button>
+    </nav>
+  </div>
+
+  <main>
+    <!-- الرئيسية -->
+    <section id="dashboard" class="tab active">
+      <div class="card hero">
+        <div class="label" id="heroKicker" style="color:var(--text);font-weight:800;">جدول تدريب اليوم</div>
+        <h2 id="todayTitle">...</h2>
+        <p id="todayNote" class="label" style="margin-top:6px;"></p>
+      </div>
+
+      <div class="trained-check-card" id="dashTrainedToggle">
+        <div class="trained-check-left">
+          <span class="trained-check-box" id="dashTrainedBox"></span>
+          <div>
+            <div style="font-size:15px;font-weight:800;">اتمرنت اليوم</div>
+            <div class="label">علّم هنا لو روحت التمرين اليوم (يظهر في السجل)</div>
+          </div>
+        </div>
+        <span class="pill" id="dashTrainedBadge">لم يتحدد</span>
+      </div>
+
+      <div class="grid">
+        <div class="card"><div class="label" id="lblWeight">الوزن</div><div class="value" id="wVal">92 kg</div></div>
+        <div class="card"><div class="label" id="lblKcal">السعرات اليوم</div><div class="value" id="kVal">0</div></div>
+        <div class="card"><div class="label" id="lblProt">البروتين اليوم</div><div class="value" id="pVal">0 g</div></div>
+        <div class="card"><div class="label" id="lblWater">الماء اليوم</div><div class="value" id="waVal">0.0 L</div></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn-ghost" id="waterBtn">+ 500 ml ماء</button>
+        <button class="btn-ghost" id="waterMinusBtn">- 500 ml ماء</button>
+      </div>
+    </section>
+
+    <!-- التمارين -->
+    <section id="exercises" class="tab">
+      <div class="card">
+        <select id="daySelect"></select>
+        <input id="exInput" placeholder="اسم تمرين جديد (مثال: Romanian Deadlift)" />
+        <button class="btn" id="addExBtn">إضافة تمرين</button>
+        <div id="exList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- الجيم -->
+    <section id="workout" class="tab">
+      <div class="card">
+        <h3>تسجيل تمرين</h3>
+        <div class="custom-grid cols-2">
+          <div>
+            <label class="label">التاريخ</label>
+            <input id="sDate" type="date" />
+          </div>
+          <div>
+            <label class="label">اليوم</label>
+            <select id="sDay"></select>
+          </div>
+        </div>
+
+        <div class="trained-check-card" id="workTrainedToggle">
+          <div class="trained-check-left">
+            <span class="trained-check-box" id="workTrainedBox"></span>
+            <span style="font-size:14px;font-weight:800;">تم التمرين في هذا التاريخ</span>
+          </div>
+          <span class="pill" id="workTrainedBadge">لا</span>
+        </div>
+
+        <input id="sEx" placeholder="التمرين (مثال: Bench Press أو Plank أو Push-ups)" />
+        <div class="custom-grid cols-3">
+          <div>
+            <label class="label">المجاميع (Sets)</label>
+            <input id="sSets" type="number" min="1" step="1" placeholder="مثال: 4" />
+          </div>
+          <div>
+            <label class="label">الوزن / المقاومة (يقبل حروف)</label>
+            <input id="sW" type="text" placeholder="مثال: 80 أو BW أو وزن الجسم" />
+          </div>
+          <div>
+            <label class="label">العدات / الوقت (يقبل ث و s)</label>
+            <input id="sR" type="text" placeholder="مثال: 10 أو 45ث أو 60s" />
+          </div>
+        </div>
+        <button class="btn" id="addSetBtn">حفظ</button>
+        <p class="label" id="setMsg" style="margin-top:8px;"></p>
+
+        <div class="row-actions" style="margin-top:14px; justify-content:space-between;">
+          <h4 style="margin:0;">سجل التمرين لهذا اليوم</h4>
+          <button class="btn-ghost" id="toggleAllSetsBtn">عرض كل الأيام</button>
+        </div>
+        <div id="setsList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- التغذية -->
+    <section id="nutrition" class="tab">
+      <div class="card">
+        <h3>التغذية اليومية</h3>
+        <div>
+          <label class="label">اليوم</label>
+          <select id="fDaySelect"></select>
+        </div>
+        <input id="fName" placeholder="اسم الصنف / الوجبة (مثال: صدور فراخ 200g)" />
+        <div class="custom-grid cols-2">
+          <input id="fKcal" type="number" min="0" step="1" placeholder="السعرات (كالوري)" />
+          <input id="fProt" type="number" min="0" step="0.5" placeholder="البروتين (جرام)" />
+          <input id="fCarbs" type="number" min="0" step="0.5" placeholder="الكارب (جرام)" />
+          <input id="fFat" type="number" min="0" step="0.5" placeholder="الدهون (جرام)" />
+        </div>
+        <button class="btn" id="addFoodBtn">إضافة الوجبة لهذا اليوم</button>
+        <p class="label" id="foodMsg" style="margin-top:8px;"></p>
+
+        <div class="nutrition-summary">
+          <div class="mini-stat">
+            <div class="label">إجمالي الكالوري</div>
+            <div class="value" id="nutTotalKcal">0 kcal</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label">إجمالي البروتين</div>
+            <div class="value" id="nutTotalProt">0 g</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label">إجمالي الكارب</div>
+            <div class="value" id="nutTotalCarbs">0 g</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label">إجمالي الدهون</div>
+            <div class="value" id="nutTotalFat">0 g</div>
+          </div>
+          <div class="mini-stat">
+            <div class="label">الوجبات</div>
+            <div class="value" id="nutCount">0</div>
+          </div>
+        </div>
+
+        <div id="foodList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- تتبع الوزن -->
+    <section id="weight" class="tab">
+      <div class="card">
+        <h3>تتبع الوزن</h3>
+        <div class="custom-grid cols-2">
+          <input id="wtDate" type="date" />
+          <input id="wtVal" type="number" step="0.1" min="0" placeholder="الوزن (kg)" />
+        </div>
+        <button class="btn" id="addWeightLogBtn">تسجيل الوزن</button>
+        <p class="label" id="wtMsg" style="margin-top:8px;"></p>
+        <div id="weightLogList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- السجل -->
+    <section id="history" class="tab">
+      <div class="card">
+        <h3>السجل</h3>
+        <div class="ym-picker">
+          <div>
+            <label class="label">السنة</label>
+            <select id="hYearSelect"></select>
+          </div>
+          <div>
+            <label class="label">الشهر</label>
+            <select id="hMonthSelect"></select>
+          </div>
+        </div>
+
+        <div id="monthDaysGrid" class="month-days-grid"></div>
+        <div id="selectedDayDetail"></div>
+      </div>
+    </section>
+
+    <!-- الإعدادات المطورة -->
+    <section id="customize" class="tab">
+      <div class="card">
+        <h3>الإعدادات والتخصيص</h3>
+
+        <div class="settings-block">
+          <div class="settings-block-title">الهوية واللوجو</div>
+          <label class="label">اسم التطبيق / الملف</label>
+          <input id="cfgTitle" placeholder="مثال: ATHLETE OS" />
+          <div class="row-actions" style="margin-top:4px;">
+            <label class="btn-ghost" for="cfgLogoInput" style="display:inline-flex;align-items:center;">رفع لوجو (صورة)</label>
+            <input type="file" id="cfgLogoInput" accept="image/*" style="display:none;" />
+            <button type="button" class="btn-ghost" id="removeLogoBtn">إزالة اللوجو</button>
+          </div>
+        </div>
+
+        <div class="settings-block">
+          <div class="settings-block-title">المظهر والخطوط والخلفية</div>
+
+          <label class="label" style="display:block;margin-bottom:6px;">قوالب ألوان جاهزة</label>
+          <div class="theme-presets">
+            <button type="button" class="theme-chip" data-theme="mono">
+              <span class="theme-swatch" style="background:#0a0a0a;"></span>
+              أسود كلاسيك
+            </button>
+            <button type="button" class="theme-chip" data-theme="navy">
+              <span class="theme-swatch" style="background:#0f172a;"></span>
+              كحلي ليلي
+            </button>
+            <button type="button" class="theme-chip" data-theme="emerald">
+              <span class="theme-swatch" style="background:#062c22;"></span>
+              أخضر رياضي
+            </button>
+            <button type="button" class="theme-chip" data-theme="slate">
+              <span class="theme-swatch" style="background:#18181b;"></span>
+              رمادي مطفي
+            </button>
+          </div>
+
+          <div class="custom-grid cols-2">
+            <div>
+              <label class="label">نوع الخط</label>
+              <select id="cfgFont">
+                <option value="Cairo">Cairo (افتراضي)</option>
+                <option value="Tajawal">Tajawal (ناعم وعصري)</option>
+                <option value="Almarai">Almarai (واضح وبسيط)</option>
+                <option value="IBM Plex Sans Arabic">IBM Plex Sans Arabic (احترافي)</option>
+                <option value="Changa">Changa (رياضي قوي)</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">صورة خلفية</label>
+              <div class="row-actions">
+                <label class="btn-ghost" for="cfgBgImgInput" style="display:inline-flex;align-items:center;flex:1;justify-content:center;">اختيار صورة</label>
+                <input type="file" id="cfgBgImgInput" accept="image/*" style="display:none;" />
+                <button type="button" class="btn-ghost" id="removeBgImgBtn">إزالة</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label class="label">شفافية الخانات والكروت (%)</label>
+            <input type="range" id="cfgGlassOpacity" min="25" max="92" step="1" value="56" style="padding:0;background:none;border:none;" />
+          </div>
+
+          <div class="custom-grid cols-4" style="margin-top:8px;">
+            <div><label class="label">لون الخلفية</label><input type="color" id="cfgBg" /></div>
+            <div><label class="label">لون الكروت</label><input type="color" id="cfgCard" /></div>
+            <div><label class="label">اللون الأساسي</label><input type="color" id="cfgAccent" /></div>
+            <div><label class="label">لون الخط</label><input type="color" id="cfgText" /></div>
+          </div>
+        </div>
+
+        <div class="settings-block">
+          <div class="settings-block-title">أسماء الأقسام والخانات</div>
+          <div class="custom-grid cols-2">
+            <div><label class="label">تبويب 1</label><input id="cfgTabDash" placeholder="الرئيسية" /></div>
+            <div><label class="label">تبويب 2</label><input id="cfgTabEx" placeholder="التمارين" /></div>
+            <div><label class="label">تبويب 3</label><input id="cfgTabWork" placeholder="الجيم" /></div>
+            <div><label class="label">تبويب 4</label><input id="cfgTabNut" placeholder="التغذية" /></div>
+            <div><label class="label">تبويب 5</label><input id="cfgTabWeight" placeholder="تتبع الوزن" /></div>
+            <div><label class="label">تبويب 6</label><input id="cfgTabHistory" placeholder="السجل" /></div>
+            <div><label class="label">خانة الوزن</label><input id="cfgLblWeight" placeholder="الوزن" /></div>
+            <div><label class="label">خانة السعرات</label><input id="cfgLblKcal" placeholder="السعرات" /></div>
+            <div><label class="label">خانة البروتين</label><input id="cfgLblProt" placeholder="البروتين" /></div>
+            <div><label class="label">خانة الماء</label><input id="cfgLblWater" placeholder="الماء" /></div>
+          </div>
+        </div>
+
+        <div class="row-actions" style="margin-bottom:12px;">
+          <button class="btn" id="saveCustomBtn">حفظ التخصيص</button>
+          <button class="btn-ghost" id="resetCustomBtn">استعادة الافتراضي</button>
+        </div>
+        <p class="label" id="customMsg" style="margin-bottom:12px;"></p>
+
+        <div class="settings-block" style="margin-bottom:0;">
+          <div class="settings-block-title">النسخة الاحتياطية للبيانات</div>
+          <p class="label" style="margin-bottom:10px;">احفظ نسخة من كل بياناتك (التمارين، الأكل، الماء، الوزن، الإعدادات) كملف JSON أو استرجعها في أي وقت.</p>
+          <div class="row-actions">
+            <button class="btn-ghost" id="exportJsonBtn">تصدير نسخة JSON</button>
+            <label class="btn-ghost" for="importJsonInput" style="display:inline-flex;align-items:center;">استيراد ملف JSON</label>
+            <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+      const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+      // أيقونة مدمجة (SVG) للوجو والـ Apple Touch Icon بدون الحاجة لملفات خارجية
+      const EMBEDDED_LOGO_SVG = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="#09090b"/>
+          <path d="M256 66 L418 418 L342 418 L256 226 L170 418 L94 418 Z" fill="#f4f4f5"/>
+          <path d="M120 356 L305 235 L330 278 L155 398 Z" fill="#ef4444"/>
+          <circle cx="292" cy="158" r="30" fill="#09090b"/>
+          <path d="M270 198 L335 235 L288 308 L352 385 L312 405 L252 325 L210 388 L170 368 L226 268 L184 225 Z" fill="#09090b"/>
+        </svg>
+      `.trim();
+      const DEFAULT_LOGO_DATA_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EMBEDDED_LOGO_SVG);
+
+      // خلفية داكنة فنية مدمجة للـ iPhone 7 Plus (يمكن استبدالها بأي صورة من الإعدادات)
+      const EMBEDDED_DARK_BG_SVG = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1800">
+          <defs>
+            <radialGradient id="g1" cx="50%" cy="22%" r="65%">
+              <stop offset="0%" stop-color="#27272a"/>
+              <stop offset="55%" stop-color="#0d0d10"/>
+              <stop offset="100%" stop-color="#050506"/>
+            </radialGradient>
+            <linearGradient id="redSlash" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#dc2626" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="1800" fill="url(#g1)"/>
+          <polygon points="0,1220 1200,560 1200,790 0,1450" fill="url(#redSlash)"/>
+          <polygon points="600,260 980,1280 830,1280 600,620 370,1280 220,1280" fill="#ffffff" fill-opacity="0.06"/>
+          <circle cx="600" cy="480" r="360" fill="none" stroke="#ffffff" stroke-opacity="0.05" stroke-width="2"/>
+        </svg>
+      `.trim();
+      const DEFAULT_BG_DATA_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EMBEDDED_DARK_BG_SVG);
+
+      const THEME_PRESETS = {
+        mono: { bg: '#0a0a0a', card: '#151515', accent: '#ffffff', text: '#f5f5f5' },
+        navy: { bg: '#0b1120', card: '#131d33', accent: '#60a5fa', text: '#f1f5f9' },
+        emerald: { bg: '#051f18', card: '#0d3126', accent: '#34d399', text: '#ecfdf5' },
+        slate: { bg: '#18181b', card: '#242429', accent: '#e4e4e7', text: '#fafafa' }
+      };
+
+      const DEFAULT_PLAN = {
+        0: ['Walking', 'Mobility', 'Light Stretching'],
+        1: ['Squat', 'Bulgarian Split Squat', 'Jump Squat', 'Calf Raises', 'Wall Sit'],
+        2: ['Bench Press', 'Dumbbell Shoulder Press', 'Dips', 'Lateral Raises', 'High Knees', 'Acceleration Sprints', 'Zigzag Cone Drill', 'Lateral Shuffle'],
+        3: ['Pull-ups / Assisted Pull-ups', 'Deadlift', 'Dumbbell Row', 'Incline Biceps Curl'],
+        4: ['Core Exercises', 'Quick Feet', '5-10-5 Shuttle Run', 'Forward/Backward Running', 'Tempo Running'],
+        5: ['Football Match Log'],
+        6: ['Football Match Log']
+      };
+
+      const DEFAULT_CUSTOM = {
+        appTitle: 'ATHLETE OS',
+        fontFamily: 'Cairo',
+        logoDataUrl: DEFAULT_LOGO_DATA_URL,
+        bgImageDataUrl: DEFAULT_BG_DATA_URL,
+        glassOpacity: 56,
+        tabs: {
+          dashboard: 'الرئيسية',
+          exercises: 'التمارين',
+          workout: 'الجيم',
+          nutrition: 'التغذية',
+          weight: 'تتبع الوزن',
+          history: 'السجل'
+        },
+        labels: {
+          weight: 'الوزن',
+          kcal: 'السعرات اليوم',
+          prot: 'البروتين اليوم',
+          water: 'الماء اليوم'
+        },
+        colors: {
+          bg: '#0a0a0a',
+          card: '#151515',
+          accent: '#ffffff',
+          text: '#f5f5f5'
+        }
+      };
+
+      const $ = id => document.getElementById(id);
+      function pad2(n) { return String(n).padStart(2, '0'); }
+
+      function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      }
+
+      function getSatFirstIndex(dateObj) { return (dateObj.getDay() + 1) % 7; }
+
+      function parseISODate(iso) {
+        const [y, m, d] = String(iso || todayISO()).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      }
+
+      function getDayNameFromISO(iso) { return DAYS[getSatFirstIndex(parseISODate(iso))]; }
+
+      function getDateForWeekdayInCurrentWeek(satFirstIdx) {
+        const now = new Date();
+        const diff = satFirstIdx - getSatFirstIndex(now);
+        const target = new Date(now);
+        target.setDate(now.getDate() + diff);
+        return `${target.getFullYear()}-${pad2(target.getMonth() + 1)}-${pad2(target.getDate())}`;
+      }
+
+      function makeId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+      let memState = {
+        plan: JSON.parse(JSON.stringify(DEFAULT_PLAN)),
+        sets: [],
+        foods: [],
+        weightLogs: [],
+        waterLogs: {},
+        trainedLogs: {},
+        weight: 92,
+        custom: JSON.parse(JSON.stringify(DEFAULT_CUSTOM))
+      };
+
+      let activeDay = getSatFirstIndex(new Date());
+      let activeNutritionDayIdx = getSatFirstIndex(new Date());
+      let showAllSets = false;
+
+      const nowDate = new Date();
+      let selectedArchiveYear = Math.max(2026, nowDate.getFullYear());
+      let selectedArchiveMonth = nowDate.getMonth() + 1;
+      let selectedArchiveDate = todayISO();
+
+      function normalizeCustom(c) {
+        const base = JSON.parse(JSON.stringify(DEFAULT_CUSTOM));
+        if (!c || typeof c !== 'object') return base;
+        const rawOpacity = Number(c.glassOpacity);
+        const glassOpacity = Number.isFinite(rawOpacity) ? Math.min(92, Math.max(25, rawOpacity)) : base.glassOpacity;
+        return {
+          appTitle: (c.appTitle || base.appTitle).trim() || base.appTitle,
+          fontFamily: c.fontFamily || base.fontFamily,
+          logoDataUrl: typeof c.logoDataUrl === 'string' && c.logoDataUrl ? c.logoDataUrl : base.logoDataUrl,
+          bgImageDataUrl: typeof c.bgImageDataUrl === 'string' ? c.bgImageDataUrl : base.bgImageDataUrl,
+          glassOpacity,
+          tabs: Object.assign(base.tabs, c.tabs || {}),
+          labels: Object.assign(base.labels, c.labels || {}),
+          colors: Object.assign(base.colors, c.colors || {})
+        };
+      }
+
+      function hexToRgb(hex) {
+        const clean = (hex || '').replace('#', '').trim();
+        if (clean.length !== 6) return '255, 255, 255';
+        const n = parseInt(clean, 16);
+        if (Number.isNaN(n)) return '255, 255, 255';
+        return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+      }
+
+      function applyCustomStyles(custom) {
+        const c = normalizeCustom(custom);
+        const root = document.documentElement;
+        const rgbAccent = hexToRgb(c.colors.accent);
+        const rgbText = hexToRgb(c.colors.text);
+        const rgbCard = hexToRgb(c.colors.card);
+        const alpha = (c.glassOpacity / 100).toFixed(2);
+        const inputAlpha = Math.max(0.22, (c.glassOpacity - 10) / 100).toFixed(2);
+
+        root.style.setProperty('--bg', c.colors.bg);
+        root.style.setProperty('--card', `rgba(${rgbCard}, ${alpha})`);
+        root.style.setProperty('--input-bg', `rgba(10, 10, 10, ${inputAlpha})`);
+        root.style.setProperty('--accent', c.colors.accent);
+        root.style.setProperty('--text', c.colors.text);
+        root.style.setProperty('--accent-soft', `rgba(${rgbAccent}, 0.16)`);
+        root.style.setProperty('--accent-border', `rgba(${rgbAccent}, 0.38)`);
+        root.style.setProperty('--border', `rgba(${rgbText}, 0.16)`);
+        root.style.setProperty('--muted', `rgba(${rgbText}, 0.68)`);
+        root.style.setProperty('--font-main', `"${c.fontFamily}", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`);
+
+        const bgLayer = $('bgLayer');
+        if (c.bgImageDataUrl) {
+          bgLayer.style.backgroundImage = `url("${c.bgImageDataUrl}")`;
+        } else {
+          bgLayer.style.backgroundImage = 'radial-gradient(circle at 85% 0%, rgba(255, 255, 255, 0.06), transparent 45%)';
+        }
+
+        const logoImg = $('brandLogoImg');
+        logoImg.src = c.logoDataUrl || DEFAULT_LOGO_DATA_URL;
+        logoImg.style.display = 'block';
+
+        // تحديث أيقونة iPhone 7 Plus عند التثبيت على الشاشة الرئيسية
+        const iconUrl = c.logoDataUrl || DEFAULT_LOGO_DATA_URL;
+        $('appleTouchIconLink').href = iconUrl;
+        $('faviconLink').href = iconUrl;
+
+        document.title = c.appTitle;
+        document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute('content', c.appTitle);
+        $('brandLogo').textContent = c.appTitle;
+        $('nav-dashboard').textContent = c.tabs.dashboard;
+        $('nav-exercises').textContent = c.tabs.exercises;
+        $('nav-workout').textContent = c.tabs.workout;
+        $('nav-nutrition').textContent = c.tabs.nutrition;
+        $('nav-weight').textContent = c.tabs.weight;
+        $('nav-history').textContent = c.tabs.history;
+
+        $('lblWeight').textContent = c.labels.weight;
+        $('lblKcal').textContent = c.labels.kcal;
+        $('lblProt').textContent = c.labels.prot;
+        $('lblWater').textContent = c.labels.water;
+      }
+
+      function sanitizeFoods(list) {
+        const fallbackDate = todayISO();
+        if (!Array.isArray(list)) return [];
+        return list
+          .filter(f => f && typeof f === 'object')
+          .map(f => ({
+            id: f.id || makeId(),
+            date: f.date || fallbackDate,
+            name: String(f.name || '').trim() || 'صنف',
+            kcal: Math.max(0, Number(f.kcal) || 0),
+            prot: Math.max(0, Number(f.prot) || 0),
+            carbs: Math.max(0, Number(f.carbs) || 0),
+            fat: Math.max(0, Number(f.fat) || 0)
+          }));
+      }
+
+      function sanitizeSets(list) {
+        const fallbackDate = todayISO();
+        if (!Array.isArray(list)) return [];
+        return list
+          .filter(s => s && typeof s === 'object')
+          .map(s => {
+            const date = s.date || fallbackDate;
+            return {
+              id: s.id || makeId(),
+              date,
+              day: s.day || getDayNameFromISO(date),
+              ex: String(s.ex || '').trim(),
+              sets: s.sets ? Math.max(1, Number(s.sets) || 1) : 1,
+              w: String(s.w !== undefined ? s.w : '').trim(),
+              r: String(s.r !== undefined ? s.r : '').trim()
+            };
+          });
+      }
+
+      function sanitizePlan(plan) {
+        if (!plan || typeof plan !== 'object') return JSON.parse(JSON.stringify(DEFAULT_PLAN));
+        const res = {};
+        for (let i = 0; i < 7; i++) {
+          res[i] = Array.isArray(plan[i]) ? plan[i] : (DEFAULT_PLAN[i] || []);
+        }
+        return res;
+      }
+
+      function load() {
+        try {
+          const rawV4 = window.localStorage && window.localStorage.getItem('athlete_os_bw_v4');
+          const rawV3 = window.localStorage && window.localStorage.getItem('athlete_os_bw_v3');
+          const raw = rawV4 || rawV3;
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            memState = Object.assign(memState, parsed);
+
+            if (!rawV4 && rawV3 && parsed.plan) {
+              const oldPlan = parsed.plan;
+              const newPlan = {};
+              newPlan[0] = Array.isArray(oldPlan[6]) ? oldPlan[6] : DEFAULT_PLAN[0];
+              for (let i = 1; i <= 6; i++) {
+                newPlan[i] = Array.isArray(oldPlan[i - 1]) ? oldPlan[i - 1] : DEFAULT_PLAN[i];
+              }
+              memState.plan = newPlan;
+            } else {
+              memState.plan = sanitizePlan(memState.plan);
+            }
+
+            if (!memState.waterLogs || typeof memState.waterLogs !== 'object') memState.waterLogs = {};
+            if (!memState.trainedLogs || typeof memState.trainedLogs !== 'object') memState.trainedLogs = {};
+            if (!rawV4 && Number(parsed.water) > 0) memState.waterLogs[todayISO()] = Number(parsed.water);
+
+            memState.foods = sanitizeFoods(memState.foods);
+            memState.sets = sanitizeSets(memState.sets);
+            memState.weightLogs = Array.isArray(memState.weightLogs) ? memState.weightLogs : [];
+            memState.custom = normalizeCustom(memState.custom);
+          }
+        } catch (_) {}
+      }
+
+      function save() {
+        try {
+          window.localStorage && window.localStorage.setItem('athlete_os_bw_v4', JSON.stringify(memState));
+        } catch (_) {}
+        render();
+      }
+
+      function isTrainedOnDate(date) {
+        if (memState.trainedLogs && memState.trainedLogs[date] === true) return true;
+        if (memState.trainedLogs && memState.trainedLogs[date] === false) return false;
+        return memState.sets.some(s => s.date === date);
+      }
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.id === tabId));
+        document.querySelectorAll('#topNav button').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+        try { window.location.hash = tabId; } catch (_) {}
+      }
+
+      $('topNav').addEventListener('click', function (e) {
+        const b = e.target.closest('button[data-tab]');
+        if (b) switchTab(b.dataset.tab);
+      });
+
+      window.addEventListener('hashchange', function () {
+        const h = window.location.hash.replace('#', '');
+        if (document.getElementById(h)) switchTab(h);
+      });
+
+      $('dashTrainedToggle').addEventListener('click', () => {
+        const t = todayISO();
+        memState.trainedLogs[t] = !isTrainedOnDate(t);
+        save();
+      });
+
+      $('workTrainedToggle').addEventListener('click', () => {
+        const d = $('sDate').value || todayISO();
+        memState.trainedLogs[d] = !isTrainedOnDate(d);
+        save();
+      });
+
+      $('waterBtn').addEventListener('click', () => {
+        const t = todayISO();
+        memState.waterLogs[t] = (Number(memState.waterLogs[t]) || 0) + 500;
+        save();
+      });
+
+      $('waterMinusBtn').addEventListener('click', () => {
+        const t = todayISO();
+        memState.waterLogs[t] = Math.max(0, (Number(memState.waterLogs[t]) || 0) - 500);
+        save();
+      });
+
+      $('addWeightLogBtn').addEventListener('click', () => {
+        const date = $('wtDate').value || todayISO();
+        const w = parseFloat($('wtVal').value);
+        if (!w || w <= 0) { $('wtMsg').textContent = 'اكتب الوزن بشكل صحيح.'; return; }
+        memState.weightLogs.unshift({ date, weight: w });
+        memState.weightLogs.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        memState.weight = memState.weightLogs[0].weight;
+        $('wtVal').value = '';
+        $('wtMsg').textContent = '';
+        save();
+      });
+
+      $('daySelect').addEventListener('change', e => {
+        activeDay = Number(e.target.value);
+        render();
+      });
+
+      $('addExBtn').addEventListener('click', () => {
+        const v = $('exInput').value.trim();
+        if (!v) return;
+        memState.plan[activeDay].push(v);
+        $('exInput').value = '';
+        save();
+      });
+
+      $('sDate').addEventListener('change', () => {
+        const date = $('sDate').value || todayISO();
+        $('sDay').value = getDayNameFromISO(date);
+        renderSetsList();
+        renderWorkTrainedCheck();
+      });
+
+      $('sDay').addEventListener('change', () => {
+        const idx = DAYS.indexOf($('sDay').value);
+        if (idx !== -1) {
+          $('sDate').value = getDateForWeekdayInCurrentWeek(idx);
+          renderSetsList();
+          renderWorkTrainedCheck();
+        }
+      });
+
+      $('toggleAllSetsBtn').addEventListener('click', () => {
+        showAllSets = !showAllSets;
+        $('toggleAllSetsBtn').textContent = showAllSets ? 'عرض هذا اليوم فقط' : 'عرض كل الأيام';
+        renderSetsList();
+      });
+
+      $('addSetBtn').addEventListener('click', () => {
+        const date = $('sDate').value || todayISO();
+        const day = $('sDay').value || getDayNameFromISO(date);
+        const ex = $('sEx').value.trim();
+        const setsVal = $('sSets').value.trim();
+        const w = $('sW').value.trim();
+        const r = $('sR').value.trim();
+
+        if (!ex) { $('setMsg').textContent = 'اكتب اسم التمرين أولاً.'; return; }
+        if (!w && !r) { $('setMsg').textContent = 'اكتب الوزن/المقاومة أو العدات/الوقت.'; return; }
+
+        const sets = setsVal ? Math.max(1, parseInt(setsVal, 10) || 1) : 1;
+        memState.sets.unshift({ id: makeId(), date, day, ex, sets, w: w || '-', r: r || '-' });
+        memState.trainedLogs[date] = true;
+        $('sEx').value = '';
+        $('sSets').value = '';
+        $('sW').value = '';
+        $('sR').value = '';
+        $('setMsg').textContent = '';
+        save();
+      });
+
+      $('fDaySelect').addEventListener('change', e => {
+        activeNutritionDayIdx = Number(e.target.value);
+        $('fName').value = '';
+        $('fKcal').value = '';
+        $('fProt').value = '';
+        $('fCarbs').value = '';
+        $('fFat').value = '';
+        $('foodMsg').textContent = '';
+        renderNutritionSection();
+      });
+
+      $('addFoodBtn').addEventListener('click', () => {
+        const date = getDateForWeekdayInCurrentWeek(activeNutritionDayIdx);
+        const name = $('fName').value.trim();
+        const kcalRaw = $('fKcal').value.trim();
+        const protRaw = $('fProt').value.trim();
+        const carbsRaw = $('fCarbs').value.trim();
+        const fatRaw = $('fFat').value.trim();
+
+        const kcal = kcalRaw === '' ? NaN : Number(kcalRaw);
+        const prot = protRaw === '' ? 0 : Number(protRaw);
+        const carbs = carbsRaw === '' ? 0 : Number(carbsRaw);
+        const fat = fatRaw === '' ? 0 : Number(fatRaw);
+
+        if (!name) { $('foodMsg').textContent = 'اكتب اسم الصنف أولاً.'; return; }
+        if (Number.isNaN(kcal) || kcal < 0) { $('foodMsg').textContent = 'اكتب عدد الكالوري بشكل صحيح.'; return; }
+        if (Number.isNaN(prot) || prot < 0 || Number.isNaN(carbs) || carbs < 0 || Number.isNaN(fat) || fat < 0) {
+          $('foodMsg').textContent = 'تأكد من قيم البروتين والكارب والدهون.';
+          return;
+        }
+
+        memState.foods.unshift({ id: makeId(), date, name, kcal, prot, carbs, fat });
+        $('fName').value = '';
+        $('fKcal').value = '';
+        $('fProt').value = '';
+        $('fCarbs').value = '';
+        $('fFat').value = '';
+        $('foodMsg').textContent = '';
+        save();
+      });
+
+      $('hYearSelect').addEventListener('change', e => {
+        selectedArchiveYear = Number(e.target.value);
+        selectedArchiveDate = `${selectedArchiveYear}-${pad2(selectedArchiveMonth)}-01`;
+        renderHistorySection();
+      });
+
+      $('hMonthSelect').addEventListener('change', e => {
+        selectedArchiveMonth = Number(e.target.value);
+        selectedArchiveDate = `${selectedArchiveYear}-${pad2(selectedArchiveMonth)}-01`;
+        renderHistorySection();
+      });
+
+      document.querySelectorAll('.theme-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = THEME_PRESETS[btn.dataset.theme];
+          if (!preset) return;
+          $('cfgBg').value = preset.bg;
+          $('cfgCard').value = preset.card;
+          $('cfgAccent').value = preset.accent;
+          $('cfgText').value = preset.text;
+        });
+      });
+
+      $('cfgGlassOpacity').addEventListener('input', e => {
+        memState.custom.glassOpacity = Number(e.target.value);
+        applyCustomStyles(memState.custom);
+      });
+
+      $('cfgLogoInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          memState.custom.logoDataUrl = String(reader.result || DEFAULT_LOGO_DATA_URL);
+          save();
+          $('customMsg').textContent = 'تم رفع اللوجو بنجاح.';
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      $('removeLogoBtn').addEventListener('click', () => {
+        memState.custom.logoDataUrl = DEFAULT_LOGO_DATA_URL;
+        save();
+        $('customMsg').textContent = 'تمت استعادة اللوجو الأساسي.';
+      });
+
+      $('cfgBgImgInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          memState.custom.bgImageDataUrl = String(reader.result || '');
+          save();
+          $('customMsg').textContent = 'تم تعيين صورة الخلفية.';
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      $('removeBgImgBtn').addEventListener('click', () => {
+        memState.custom.bgImageDataUrl = '';
+        save();
+        $('customMsg').textContent = 'تمت إزالة صورة الخلفية.';
+      });
+
+      $('saveCustomBtn').addEventListener('click', () => {
+        memState.custom = normalizeCustom({
+          appTitle: $('cfgTitle').value,
+          fontFamily: $('cfgFont').value,
+          logoDataUrl: memState.custom.logoDataUrl || DEFAULT_LOGO_DATA_URL,
+          bgImageDataUrl: memState.custom.bgImageDataUrl ?? '',
+          glassOpacity: Number($('cfgGlassOpacity').value) || 56,
+          tabs: {
+            dashboard: $('cfgTabDash').value.trim() || DEFAULT_CUSTOM.tabs.dashboard,
+            exercises: $('cfgTabEx').value.trim() || DEFAULT_CUSTOM.tabs.exercises,
+            workout: $('cfgTabWork').value.trim() || DEFAULT_CUSTOM.tabs.workout,
+            nutrition: $('cfgTabNut').value.trim() || DEFAULT_CUSTOM.tabs.nutrition,
+            weight: $('cfgTabWeight').value.trim() || DEFAULT_CUSTOM.tabs.weight,
+            history: $('cfgTabHistory').value.trim() || DEFAULT_CUSTOM.tabs.history
+          },
+          labels: {
+            weight: $('cfgLblWeight').value.trim() || DEFAULT_CUSTOM.labels.weight,
+            kcal: $('cfgLblKcal').value.trim() || DEFAULT_CUSTOM.labels.kcal,
+            prot: $('cfgLblProt').value.trim() || DEFAULT_CUSTOM.labels.prot,
+            water: $('cfgLblWater').value.trim() || DEFAULT_CUSTOM.labels.water
+          },
+          colors: {
+            bg: $('cfgBg').value,
+            card: $('cfgCard').value,
+            accent: $('cfgAccent').value,
+            text: $('cfgText').value
+          }
+        });
+        save();
+        $('customMsg').textContent = 'تم حفظ التخصيص بنجاح.';
+      });
+
+      $('resetCustomBtn').addEventListener('click', () => {
+        memState.custom = JSON.parse(JSON.stringify(DEFAULT_CUSTOM));
+        save();
+        $('customMsg').textContent = 'تمت استعادة الإعدادات الافتراضية.';
+      });
+
+      $('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(memState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `athlete-os-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      $('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (imported && typeof imported === 'object') {
+              memState = Object.assign(memState, imported);
+              memState.foods = sanitizeFoods(memState.foods);
+              memState.sets = sanitizeSets(memState.sets);
+              memState.plan = sanitizePlan(memState.plan);
+              memState.weightLogs = Array.isArray(memState.weightLogs) ? memState.weightLogs : [];
+              memState.waterLogs = imported.waterLogs && typeof imported.waterLogs === 'object' ? imported.waterLogs : {};
+              memState.trainedLogs = imported.trainedLogs && typeof imported.trainedLogs === 'object' ? imported.trainedLogs : {};
+              memState.custom = normalizeCustom(memState.custom);
+              save();
+              $('customMsg').textContent = 'تم استيراد النسخة الاحتياطية بنجاح.';
+            }
+          } catch (_) {
+            $('customMsg').textContent = 'ملف JSON غير صالح.';
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      function populateCustomInputs() {
+        const c = normalizeCustom(memState.custom);
+        $('cfgTitle').value = c.appTitle;
+        $('cfgFont').value = c.fontFamily || 'Cairo';
+        $('cfgGlassOpacity').value = String(c.glassOpacity ?? 56);
+        $('cfgTabDash').value = c.tabs.dashboard;
+        $('cfgTabEx').value = c.tabs.exercises;
+        $('cfgTabWork').value = c.tabs.workout;
+        $('cfgTabNut').value = c.tabs.nutrition;
+        $('cfgTabWeight').value = c.tabs.weight;
+        $('cfgTabHistory').value = c.tabs.history;
+
+        $('cfgLblWeight').value = c.labels.weight;
+        $('cfgLblKcal').value = c.labels.kcal;
+        $('cfgLblProt').value = c.labels.prot;
+        $('cfgLblWater').value = c.labels.water;
+
+        $('cfgBg').value = c.colors.bg;
+        $('cfgCard').value = c.colors.card;
+        $('cfgAccent').value = c.colors.accent;
+        $('cfgText').value = c.colors.text;
+      }
+
+      function formatGrams(val) {
+        const n = Number(val) || 0;
+        return Number.isInteger(n) ? `${n} g` : `${n.toFixed(1)} g`;
+      }
+
+      function renderWorkTrainedCheck() {
+        const d = $('sDate').value || todayISO();
+        const trained = isTrainedOnDate(d);
+        $('workTrainedToggle').classList.toggle('checked', trained);
+        $('workTrainedBox').textContent = trained ? '✓' : '';
+        $('workTrainedBadge').textContent = trained ? 'نعم ✓' : 'لا';
+        $('workTrainedBadge').classList.toggle('accent', trained);
+      }
+
+      function renderSetsList() {
+        const selectedDate = $('sDate').value || todayISO();
+        const filtered = showAllSets
+          ? memState.sets
+          : memState.sets.filter(s => s.date === selectedDate);
+
+        $('setsList').innerHTML = filtered.length
+          ? filtered.map(s => `
+              <div class="item">
+                <div>
+                  <span class="pill" style="margin-left:6px;">${s.date} • ${s.day}</span>
+                  <span class="item-title">${s.ex}</span>
+                  <div class="label" style="margin-top:4px;">
+                    المجاميع: <span class="num-inline" style="color:var(--text);">${s.sets || 1}</span>
+                    &nbsp;|&nbsp;
+                    الوزن/المقاومة: <span class="num-inline" style="color:var(--text);">${s.w}</span>
+                    &nbsp;|&nbsp;
+                    العدات/الوقت: <span class="num-inline" style="color:var(--text);">${s.r}</span>
+                  </div>
+                </div>
+                <div class="food-meta">
+                  <button class="btn-ghost" data-rm-set="${s.id}">حذف</button>
+                </div>
+              </div>
+            `).join('')
+          : `<p class="label">${showAllSets ? 'لا توجد تمارين مسجلة بعد.' : 'لا توجد تمارين مسجلة لهذا اليوم.'}</p>`;
+
+        $('setsList').querySelectorAll('[data-rm-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.rmSet;
+            memState.sets = memState.sets.filter(x => x.id !== id);
+            save();
+          });
+        });
+      }
+
+      function renderNutritionSection() {
+        if (!$('fDaySelect').options.length) {
+          $('fDaySelect').innerHTML = DAYS.map(
+            (n, i) => `<option value="${i}" ${i === activeNutritionDayIdx ? 'selected' : ''}>${n}</option>`
+          ).join('');
+        } else {
+          $('fDaySelect').value = String(activeNutritionDayIdx);
+        }
+
+        const selectedDate = getDateForWeekdayInCurrentWeek(activeNutritionDayIdx);
+        const dayName = DAYS[activeNutritionDayIdx];
+
+        const dayFoods = memState.foods.filter(f => f.date === selectedDate);
+        const totalKcal = dayFoods.reduce((s, f) => s + (Number(f.kcal) || 0), 0);
+        const totalProt = dayFoods.reduce((s, f) => s + (Number(f.prot) || 0), 0);
+        const totalCarbs = dayFoods.reduce((s, f) => s + (Number(f.carbs) || 0), 0);
+        const totalFat = dayFoods.reduce((s, f) => s + (Number(f.fat) || 0), 0);
+
+        $('nutTotalKcal').textContent = totalKcal + ' kcal';
+        $('nutTotalProt').textContent = formatGrams(totalProt);
+        $('nutTotalCarbs').textContent = formatGrams(totalCarbs);
+        $('nutTotalFat').textContent = formatGrams(totalFat);
+        $('nutCount').textContent = dayFoods.length;
+
+        $('foodList').innerHTML = dayFoods.length
+          ? dayFoods.map(f => `
+              <div class="food-row">
+                <div class="item-title">${f.name}</div>
+                <div class="food-meta">
+                  <span class="pill accent">${Number(f.kcal) || 0} كالوري</span>
+                  <span class="pill">${formatGrams(f.prot)} بروتين</span>
+                  <span class="pill">${formatGrams(f.carbs)} كارب</span>
+                  <span class="pill">${formatGrams(f.fat)} دهون</span>
+                  <button class="btn-ghost" data-rm-food="${f.id}">حذف</button>
+                </div>
+              </div>
+            `).join('')
+          : `<p class="label">لا توجد وجبات مسجلة ليوم ${dayName}.</p>`;
+
+        $('foodList').querySelectorAll('[data-rm-food]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.rmFood;
+            memState.foods = memState.foods.filter(x => x.id !== id);
+            save();
+          });
+        });
+      }
+
+      function populateYearMonthPickers() {
+        if (!$('hYearSelect').options.length) {
+          const startYear = 2026;
+          const endYear = Math.max(startYear + 7, new Date().getFullYear() + 5);
+          const years = [];
+          for (let y = startYear; y <= endYear; y++) years.push(y);
+          $('hYearSelect').innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+        }
+        $('hYearSelect').value = String(selectedArchiveYear);
+
+        if (!$('hMonthSelect').options.length) {
+          $('hMonthSelect').innerHTML = MONTHS_AR.map(
+            (name, i) => `<option value="${i + 1}">${name} (${pad2(i + 1)})</option>`
+          ).join('');
+        }
+        $('hMonthSelect').value = String(selectedArchiveMonth);
+      }
+
+      function summarizeDay(date) {
+        const foods = memState.foods.filter(f => f.date === date);
+        const sets = memState.sets.filter(s => s.date === date);
+        const weightEntry = memState.weightLogs.find(w => w.date === date);
+        const water = Number((memState.waterLogs || {})[date]) || 0;
+        const kcal = foods.reduce((sum, f) => sum + (Number(f.kcal) || 0), 0);
+        const prot = foods.reduce((sum, f) => sum + (Number(f.prot) || 0), 0);
+        const trained = isTrainedOnDate(date);
+        return { date, dayName: getDayNameFromISO(date), foods, sets, weightEntry, water, kcal, prot, trained };
+      }
+
+      function renderHistorySection() {
+        populateYearMonthPickers();
+
+        const daysInMonth = new Date(selectedArchiveYear, selectedArchiveMonth, 0).getDate();
+        const monthPrefix = `${selectedArchiveYear}-${pad2(selectedArchiveMonth)}`;
+
+        if (!selectedArchiveDate || !selectedArchiveDate.startsWith(monthPrefix)) {
+          selectedArchiveDate = `${monthPrefix}-01`;
+        }
+
+        const tilesHtml = [];
+        for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+          const iso = `${monthPrefix}-${pad2(dayNum)}`;
+          const wName = getDayNameFromISO(iso);
+          const isSelected = iso === selectedArchiveDate;
+          const trained = isTrainedOnDate(iso);
+          tilesHtml.push(`
+            <button type="button" class="day-tile ${isSelected ? 'selected' : ''}" data-adate="${iso}">
+              <span class="tile-wday">${wName}</span>
+              <span class="tile-num">${dayNum}</span>
+              <span class="tile-status">${trained ? '✓' : ''}</span>
+            </button>
+          `);
+        }
+
+        $('monthDaysGrid').innerHTML = tilesHtml.join('');
+
+        $('monthDaysGrid').querySelectorAll('[data-adate]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedArchiveDate = btn.dataset.adate;
+            renderHistorySection();
+          });
+        });
+
+        const info = summarizeDay(selectedArchiveDate);
+
+        $('selectedDayDetail').innerHTML = `
+          <div class="day-card">
+            <div class="day-card-top">
+              <div class="day-title-wrap">
+                <span class="day-name">${info.dayName}</span>
+                <span class="day-date">${info.date}</span>
+              </div>
+              <span class="status-chip ${info.trained ? 'done' : ''}">${info.trained ? 'اتمرنت ✓' : 'بدون تمرين'}</span>
+            </div>
+
+            <div class="kpi-strip">
+              <div class="kpi-box">
+                <div class="label">الوزن</div>
+                <div class="val">${info.weightEntry ? info.weightEntry.weight + ' kg' : '—'}</div>
+              </div>
+              <div class="kpi-box">
+                <div class="label">الماء</div>
+                <div class="val">${(info.water / 1000).toFixed(1)} L</div>
+              </div>
+              <div class="kpi-box">
+                <div class="label">السعرات</div>
+                <div class="val">${info.kcal} kcal</div>
+              </div>
+              <div class="kpi-box">
+                <div class="label">البروتين</div>
+                <div class="val">${formatGrams(info.prot)}</div>
+              </div>
+            </div>
+
+            <div class="day-split">
+              <div class="day-pane">
+                <div class="pane-head">
+                  <span class="pane-title">الأكل</span>
+                  <span class="pane-count">${info.foods.length}</span>
+                </div>
+                ${info.foods.length
+                  ? info.foods.map(f => `
+                      <div class="log-row">
+                        <span class="log-name">${f.name}</span>
+                        <span class="log-meta">${f.kcal} kcal • ${formatGrams(f.prot)}</span>
+                      </div>
+                    `).join('')
+                  : '<div class="empty-note">مفيش أكل مسجل في اليوم ده</div>'
+                }
+              </div>
+
+              <div class="day-pane">
+                <div class="pane-head">
+                  <span class="pane-title">التمرين</span>
+                  <span class="pane-count">${info.sets.length}</span>
+                </div>
+                ${info.sets.length
+                  ? info.sets.map(s => `
+                      <div class="log-row">
+                        <span class="log-name">${s.ex}</span>
+                        <span class="log-meta">${s.sets || 1} × ${s.w} × ${s.r}</span>
+                      </div>
+                    `).join('')
+                  : '<div class="empty-note">مفيش تمرين مسجل في اليوم ده</div>'
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function render() {
+        applyCustomStyles(memState.custom);
+        populateCustomInputs();
+
+        const today = todayISO();
+        const todayIdx = getSatFirstIndex(new Date());
+
+        $('todayTitle').textContent = DAYS[todayIdx] + ' — ' + ((memState.plan[todayIdx] && memState.plan[todayIdx][0]) || 'Training');
+        $('todayNote').textContent = (memState.plan[todayIdx] || []).join(' • ');
+
+        const trainedToday = isTrainedOnDate(today);
+        $('dashTrainedToggle').classList.toggle('checked', trainedToday);
+        $('dashTrainedBox').textContent = trainedToday ? '✓' : '';
+        $('dashTrainedBadge').textContent = trainedToday ? 'اتمرنت ✓' : 'لم يتحدد';
+        $('dashTrainedBadge').classList.toggle('accent', trainedToday);
+
+        const todayFoods = memState.foods.filter(f => f.date === today);
+        const todayKcal = todayFoods.reduce((s, f) => s + (Number(f.kcal) || 0), 0);
+        const todayProt = todayFoods.reduce((s, f) => s + (Number(f.prot) || 0), 0);
+        const todayWater = Number((memState.waterLogs || {})[today]) || 0;
+
+        $('wVal').textContent = memState.weight + ' kg';
+        $('kVal').textContent = todayKcal + ' kcal';
+        $('pVal').textContent = formatGrams(todayProt);
+        $('waVal').textContent = (todayWater / 1000).toFixed(1) + ' L';
+
+        if (!$('wtDate').value) $('wtDate').value = today;
+        if (!$('sDate').value) $('sDate').value = today;
+
+        $('daySelect').innerHTML = DAYS.map(
+          (n, i) => `<option value="${i}" ${i === activeDay ? 'selected' : ''}>${n}</option>`
+        ).join('');
+
+        if (!$('sDay').options.length) {
+          $('sDay').innerHTML = DAYS.map(n => `<option value="${n}">${n}</option>`).join('');
+          $('sDay').value = getDayNameFromISO($('sDate').value);
+        }
+
+        $('exList').innerHTML = (memState.plan[activeDay] || []).map(
+          (ex, i) => `<div class="item"><span class="item-title">${ex}</span><button class="btn-ghost" data-rm="${i}">حذف</button></div>`
+        ).join('');
+
+        $('exList').querySelectorAll('[data-rm]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            memState.plan[activeDay].splice(Number(btn.dataset.rm), 1);
+            save();
+          });
+        });
+
+        renderWorkTrainedCheck();
+        renderSetsList();
+        renderNutritionSection();
+        renderHistorySection();
+
+        $('weightLogList').innerHTML = memState.weightLogs.length
+          ? memState.weightLogs.map((entry, i) => {
+              const prev = memState.weightLogs[i + 1];
+              let diffHtml = '';
+              if (prev) {
+                const diff = (Number(entry.weight) - Number(prev.weight)).toFixed(1);
+                const sign = diff > 0 ? '+' : '';
+                diffHtml = `<span class="pill">${sign}${diff} kg</span>`;
+              }
+              return `
+                <div class="item">
+                  <div>
+                    <span class="pill" style="margin-left:6px;">${entry.date}</span>
+                    <strong class="num-inline" style="font-size:18px;">${entry.weight} kg</strong>
+                  </div>
+                  <div class="food-meta">
+                    ${diffHtml}
+                    <button class="btn-ghost" data-rm-wt="${i}">حذف</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<p class="label">لا توجد قراءات وزن مسجلة بعد.</p>';
+
+        $('weightLogList').querySelectorAll('[data-rm-wt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            memState.weightLogs.splice(Number(btn.dataset.rmWt), 1);
+            if (memState.weightLogs.length) memState.weight = memState.weightLogs[0].weight;
+            save();
+          });
+        });
+      }
+
+      load();
+      render();
+    })();
+  </script>
+</body>
+</html>
